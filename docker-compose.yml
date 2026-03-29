@@ -1,0 +1,36 @@
+version: '3'
+services:
+
+  db:
+    image: postgres:11-alpine
+    environment:
+      - POSTGRES_USER=healenium
+      - POSTGRES_PASSWORD=healenium
+      - POSTGRES_DB=healenium
+    ports:
+      - "5433:5432"
+    volumes:
+      - healenium_db:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  healenium-backend:
+    image: healenium/hlm-backend:3.4.4
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/healenium?currentSchema=healenium
+      - SPRING_DATASOURCE_USERNAME=healenium
+      - SPRING_DATASOURCE_PASSWORD=healenium
+      - SPRING_JPA_PROPERTIES_HIBERNATE_DEFAULT_SCHEMA=healenium
+    ports:
+      - "7878:7878"
+    depends_on:
+      - db
+
+  hlm-selector-imitator:
+    image: healenium/hlm-selector-imitator:1.3
+    ports:
+      - "8080:8080"
+    depends_on:
+      - healenium-backend
+
+volumes:
+  healenium_db:
